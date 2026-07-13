@@ -16,6 +16,10 @@ export interface ReceiptSummary {
   lines: { emoji: string; name: string; price: string }[]
   items: number
   intentPts: number
+  /** Credits debited for real products (signed-in checkout). */
+  creditsSpent?: number
+  /** Dollars added to fake-spend for fake products (signed-in checkout). */
+  fakeSpendAdded?: number
 }
 
 export type EnterResult = { ok: true } | { ok: false; reason: 'balance' | 'limit' }

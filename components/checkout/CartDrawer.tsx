@@ -1,19 +1,78 @@
 'use client'
-import { useAppStore } from '@/context/AppStore'
+import { useState } from 'react'
+import Link from 'next/link'
+import { useAppStore, type ReceiptSummary } from '@/context/AppStore'
 import { useAuth } from '@/context/AuthProvider'
+import { createClient } from '@/lib/supabase/client'
+import { classifySeedKind, creditsToSpend } from '@/lib/credits'
+import { priceToNumber } from '@/lib/format'
+import type { FakeBuyItem } from '@/lib/supabase/types'
 
 export function CartDrawer() {
-  const { cart, drawerOpen, closeDrawer, checkout, showReceipt } = useAppStore()
-  const { user, authDisabled, openAuth } = useAuth()
+  const { cart, clearCart, drawerOpen, closeDrawer, checkout, showReceipt, wishBalance } =
+    useAppStore()
+  const { user, authDisabled, openAuth, refreshProfile } = useAuth()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  function runCheckout() {
-    const summary = checkout()
+  function buildItems(): FakeBuyItem[] {
+    return cart.map((i) => ({
+      kind: i.kind ?? classifySeedKind(i.tag),
+      price_usd: i.priceUsd ?? priceToNumber(i.price),
+      product_id: i.productId ?? null,
+      seed_ref: i.seedRef ?? null,
+    }))
+  }
+
+  async function runCheckout() {
+    // Demo mode (no Supabase configured): keep the original local behaviour.
+    if (authDisabled) {
+      const summary = checkout()
+      closeDrawer()
+      setTimeout(() => showReceipt(summary), 180)
+      return
+    }
+
+    const items = buildItems()
+    const creditsNeeded = items
+      .filter((x) => x.kind === 'real')
+      .reduce((s, x) => s + creditsToSpend(x.price_usd), 0)
+    const fakeAdded = items
+      .filter((x) => x.kind === 'fake')
+      .reduce((s, x) => s + x.price_usd, 0)
+
+    if (creditsNeeded > wishBalance) {
+      setError(
+        `This cart needs ${creditsNeeded} credits, but you have ${wishBalance}. Buy more credits to continue.`,
+      )
+      return
+    }
+
+    setBusy(true)
+    setError(null)
+    const { error } = await createClient().rpc('fake_buy', { items })
+    setBusy(false)
+    if (error) {
+      setError(error.message)
+      return
+    }
+    await refreshProfile()
+
+    const summary: ReceiptSummary = {
+      lines: cart.map((i) => ({ emoji: i.emoji, name: i.name, price: i.price })),
+      items: cart.length,
+      intentPts: cart.length * 60,
+      creditsSpent: creditsNeeded,
+      fakeSpendAdded: fakeAdded,
+    }
+    clearCart()
     closeDrawer()
     setTimeout(() => showReceipt(summary), 180)
   }
 
   function doCheckout() {
     if (cart.length === 0) return
+    setError(null)
     // Checkout requires sign-in (unless Supabase isn't configured — demo mode).
     if (!authDisabled && !user) {
       openAuth(() => runCheckout())
@@ -49,32 +108,46 @@ export function CartDrawer() {
               Your cart is empty. Add something you&apos;d never actually spend money on.
             </div>
           ) : (
-            cart.map((i, idx) => (
-              <div key={idx} className="flex gap-3 border-b border-line py-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-paper text-xl">
-                  {i.emoji}
+            cart.map((i, idx) => {
+              const kind = i.kind ?? classifySeedKind(i.tag)
+              const priceUsd = i.priceUsd ?? priceToNumber(i.price)
+              return (
+                <div key={idx} className="flex gap-3 border-b border-line py-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-paper text-xl">
+                    {i.emoji}
+                  </div>
+                  <div className="flex-1">
+                    <b className="block text-[13px]">{i.name}</b>
+                    <small className="font-mono text-[10.5px] text-ink-faint">
+                      {kind === 'real'
+                        ? `${creditsToSpend(priceUsd)} credits`
+                        : `${i.price} expected · free`}
+                    </small>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <b className="block text-[13px]">{i.name}</b>
-                  <small className="font-mono text-[10.5px] text-ink-faint">
-                    {i.price} EXPECTED · $0.00 CHARGED
-                  </small>
-                </div>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
 
         <div className="border-t border-line px-5 py-4">
+          {error && (
+            <div className="mb-3 rounded-lg bg-tag-crowd/10 px-3 py-2 text-[11.5px] font-semibold text-tag-crowd">
+              {error}{' '}
+              <Link href="/wallet" onClick={closeDrawer} className="underline">
+                Buy credits
+              </Link>
+            </div>
+          )}
           <div className="mb-3 text-center font-mono text-[10.5px] text-ink-faint">
-            Checking out records intent only — no card, no charge.
+            Real products spend credits · fake products are free · $0.00 is ever charged.
           </div>
           <button
             onClick={doCheckout}
-            disabled={cart.length === 0}
+            disabled={cart.length === 0 || busy}
             className="w-full rounded-xl bg-ink px-4 py-3 text-sm font-bold text-paper transition hover:bg-intent-dark disabled:opacity-50"
           >
-            Checkout — $0.00 charged
+            {busy ? 'Processing…' : 'Checkout — $0.00 charged'}
           </button>
         </div>
       </aside>

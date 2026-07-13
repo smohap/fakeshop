@@ -3,11 +3,16 @@ import Link from 'next/link'
 import { useAppStore } from '@/context/AppStore'
 import { Tag } from '@/components/ui/Tag'
 import { IntentMeter } from '@/components/ui/IntentMeter'
+import { classifySeedKind, creditsToSpend } from '@/lib/credits'
+import { priceToNumber } from '@/lib/format'
 import type { Product } from '@/lib/types'
 
 export function ProductCard({ product: p }: { product: Product }) {
   const { addToCart, openDrawer, toggleWishlist, isWished } = useAppStore()
   const wished = isWished(p.id)
+  const kind = classifySeedKind(p.tag)
+  const priceUsd = priceToNumber(p.price)
+  const ctaLabel = kind === 'real' ? `Fake-buy · ${creditsToSpend(priceUsd)} cr` : 'Fake-buy · free'
 
   return (
     <Link
@@ -40,12 +45,12 @@ export function ProductCard({ product: p }: { product: Product }) {
         <button
           onClick={(e) => {
             e.preventDefault()
-            addToCart({ name: p.name, emoji: p.emoji, price: p.price, tag: p.tag })
+            addToCart({ name: p.name, emoji: p.emoji, price: p.price, tag: p.tag, kind, priceUsd, seedRef: p.id })
             openDrawer()
           }}
           className="mt-1 w-full rounded-xl bg-ink px-3 py-2 text-xs font-bold text-paper transition hover:bg-intent-dark"
         >
-          Add to cart
+          {ctaLabel}
         </button>
       </div>
     </Link>

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PRODUCTS, TAG_META } from '@/lib/data'
 import { useAppStore } from '@/context/AppStore'
+import { classifySeedKind, creditsToSpend } from '@/lib/credits'
+import { priceToNumber } from '@/lib/format'
 import { Glass } from '@/components/ui/Glass'
 import { VoteRow } from '@/components/product/VoteRow'
 
@@ -16,6 +18,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const p = product
   const meta = TAG_META[p.tag]
   const wished = isWished(p.id)
+  const kind = classifySeedKind(p.tag)
+  const priceUsd = priceToNumber(p.price)
+  const ctaLabel = kind === 'real' ? `Fake-buy · ${creditsToSpend(priceUsd)} credits` : 'Fake-buy · free'
 
   return (
     <div className="animate-fadeup">
@@ -74,12 +79,12 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
           <div className="mb-5 flex flex-wrap gap-2.5">
             <button
               onClick={() => {
-                addToCart({ name: p.name, emoji: p.emoji, price: p.price, tag: p.tag })
+                addToCart({ name: p.name, emoji: p.emoji, price: p.price, tag: p.tag, kind, priceUsd, seedRef: p.id })
                 openDrawer()
               }}
               className="flex-1 rounded-xl bg-ink px-4 py-3 text-sm font-bold text-paper transition hover:bg-intent-dark"
             >
-              Add to cart
+              {ctaLabel}
             </button>
             <button onClick={() => toggleWishlist(p.id)} className="glass rounded-xl px-4 py-3 text-sm font-bold">
               {wished ? '❤ Wishlisted' : '♡ Wishlist'}

@@ -1,3 +1,5 @@
+import type { ProductKind } from './supabase/types'
+
 export type Tag = 'real' | 'prototype' | 'ai' | 'design' | 'crowd' | 'community'
 
 export type Stage =
@@ -44,6 +46,14 @@ export interface CartItem {
   emoji: string
   price: string
   tag: Tag
+  /** 'real' debits credits at checkout; 'fake' adds to fake-spend. Defaults from tag. */
+  kind?: ProductKind
+  /** Numeric USD price used for credit math; defaults to parsing `price`. */
+  priceUsd?: number
+  /** DB product id for community items (null/undefined for seed items). */
+  productId?: string
+  /** Seed catalogue id from lib/data.ts (for seed items). */
+  seedRef?: number
 }
 
 export interface TagMeta {

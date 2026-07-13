@@ -41,6 +41,18 @@ export function ReceiptModal() {
             <span>ITEMS</span>
             <span>{receipt?.items ?? 0}</span>
           </div>
+          {receipt?.creditsSpent != null && receipt.creditsSpent > 0 && (
+            <div className="mb-1 flex justify-between">
+              <span>CREDITS SPENT</span>
+              <span>{receipt.creditsSpent} cr</span>
+            </div>
+          )}
+          {receipt?.fakeSpendAdded != null && receipt.fakeSpendAdded > 0 && (
+            <div className="mb-1 flex justify-between">
+              <span>FAKE SPEND ADDED</span>
+              <span>${receipt.fakeSpendAdded.toFixed(2)}</span>
+            </div>
+          )}
           <div className="mt-2 flex justify-between text-[13px] font-bold">
             <span>AMOUNT CHARGED</span>
             <span>$0.00</span>
