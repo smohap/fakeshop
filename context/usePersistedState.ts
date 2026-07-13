@@ -13,12 +13,14 @@ export function usePersistedState<T>(key: string, initial: T) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key)
+      // Intentional hydration from localStorage after mount; SSR/first render
+      // used `initial` so this is the one-time sync from the external store.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw != null) setValue(JSON.parse(raw) as T)
     } catch {
       /* ignore */
     }
     hydrated.current = true
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
   useEffect(() => {
