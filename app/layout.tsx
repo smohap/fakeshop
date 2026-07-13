@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Archivo, Inter, Space_Mono } from 'next/font/google'
 import './globals.css'
 import { AppStore } from '@/context/AppStore'
+import { AuthProvider } from '@/context/AuthProvider'
+import { AuthModal } from '@/components/auth/AuthModal'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
 import { TopBar } from '@/components/ui/TopBar'
 import { BottomTabBar } from '@/components/ui/BottomTabBar'
@@ -33,16 +35,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={`${archivo.variable} ${inter.variable} ${spaceMono.variable} font-body antialiased`}
       >
         <AppStore>
-          <AmbientBackground />
-          <TopBar />
-          <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-10">
-            {children}
-          </main>
-          <BottomTabBar />
-          <AssistantButton />
-          <AssistantPanel />
-          <CartDrawer />
-          <ReceiptModal />
+          <AuthProvider>
+            <AmbientBackground />
+            <TopBar />
+            <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-10">
+              {children}
+            </main>
+            <BottomTabBar />
+            <AssistantButton />
+            <AssistantPanel />
+            <CartDrawer />
+            <ReceiptModal />
+            <AuthModal />
+          </AuthProvider>
         </AppStore>
       </body>
     </html>

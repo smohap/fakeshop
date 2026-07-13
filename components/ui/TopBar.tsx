@@ -1,7 +1,9 @@
 'use client'
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAppStore } from '@/context/AppStore'
+import { useAuth } from '@/context/AuthProvider'
 import { formatCoins } from '@/lib/format'
 import { NAV_ITEMS, isActivePath } from './nav-items'
 import { ThemeToggle } from './ThemeToggle'
@@ -71,8 +73,93 @@ export function TopBar() {
           )}
         </button>
 
+        <AuthControl />
+
         <ThemeToggle />
       </div>
     </header>
+  )
+}
+
+function AuthControl() {
+  const { user, profile, loading, authDisabled, openAuth, signOut } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setMenuOpen(false)
+    }
+    window.addEventListener('mousedown', onClick)
+    return () => window.removeEventListener('mousedown', onClick)
+  }, [menuOpen])
+
+  // Auth-disabled fallback: render nothing (local demo mode).
+  if (authDisabled) return null
+  if (loading) return <div className="h-9 w-9" aria-hidden />
+
+  if (!user) {
+    return (
+      <button
+        onClick={() => openAuth()}
+        className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-bold text-paper transition hover:bg-intent-dark"
+      >
+        Sign in
+      </button>
+    )
+  }
+
+  const initial = (profile?.display_name || user.email || '?').charAt(0).toUpperCase()
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setMenuOpen((o) => !o)}
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-intent font-display text-sm font-black text-white"
+      >
+        {initial}
+      </button>
+      {menuOpen && (
+        <div
+          role="menu"
+          className="glass-strong absolute right-0 top-11 z-50 w-48 overflow-hidden rounded-xl py-1 text-[13px]"
+        >
+          <div className="border-b border-line px-3 py-2">
+            <div className="truncate font-bold">{profile?.display_name || 'Your account'}</div>
+            <div className="truncate font-mono text-[10px] text-ink-faint">{user.email}</div>
+          </div>
+          {[
+            { href: '/me', label: '👤 Profile' },
+            { href: '/wallet', label: '💰 Wallet & credits' },
+            { href: '/premium', label: '⭐ Premium' },
+            { href: '/sell', label: '🏷️ Sell' },
+          ].map((m) => (
+            <Link
+              key={m.href}
+              href={m.href}
+              role="menuitem"
+              onClick={() => setMenuOpen(false)}
+              className="block px-3 py-2 hover:bg-black/5"
+            >
+              {m.label}
+            </Link>
+          ))}
+          <button
+            role="menuitem"
+            onClick={() => {
+              setMenuOpen(false)
+              signOut()
+            }}
+            className="block w-full px-3 py-2 text-left text-tag-crowd hover:bg-black/5"
+          >
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
