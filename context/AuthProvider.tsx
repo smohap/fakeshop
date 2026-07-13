@@ -58,10 +58,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user, loadProfile])
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    // No Supabase configured: `loading` already initialises to false (hasSupabaseEnv).
+    if (!supabase) return
     let active = true
     supabase.auth.getSession().then((res) => {
       if (!active) return

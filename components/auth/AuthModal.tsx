@@ -15,9 +15,12 @@ export function AuthModal() {
   // Reset + focus when opened; close on Escape.
   useEffect(() => {
     if (!authOpen) return
+    // Intentional: clear stale form status each time the modal is opened.
+    /* eslint-disable react-hooks/set-state-in-effect */
     setError(null)
     setInfo(null)
     setBusy(false)
+    /* eslint-enable react-hooks/set-state-in-effect */
     const t = setTimeout(() => emailRef.current?.focus(), 60)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeAuth()

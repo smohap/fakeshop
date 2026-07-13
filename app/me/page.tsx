@@ -148,6 +148,7 @@ function ProfileForm({
     if (initial) {
       const next: Partial<ProfileEditable> = {}
       for (const { key } of FIELDS) next[key] = initial[key] ?? ''
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs form to loaded profile
       setForm(next)
     }
   }, [initial])
