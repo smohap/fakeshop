@@ -188,8 +188,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
+/** Safe default so consumers (and unit tests) work without a mounted provider. */
+const DEFAULT_AUTH: AuthValue = {
+  user: null,
+  profile: null,
+  loading: false,
+  authDisabled: true,
+  signInWithGoogle: async () => {},
+  signInWithEmail: async () => ({}),
+  signUpWithEmail: async () => ({}),
+  signOut: async () => {},
+  refreshProfile: async () => {},
+  updateProfile: async () => ({}),
+  openAuth: () => {},
+  authOpen: false,
+  closeAuth: () => {},
+}
+
 export function useAuth(): AuthValue {
-  const ctx = useContext(Ctx)
-  if (!ctx) throw new Error('useAuth must be used within <AuthProvider>')
-  return ctx
+  return useContext(Ctx) ?? DEFAULT_AUTH
 }

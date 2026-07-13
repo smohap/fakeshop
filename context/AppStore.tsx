@@ -1,6 +1,7 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { usePersistedState } from './usePersistedState'
+import { useAuth } from './AuthProvider'
 import { SEED_TRANSACTIONS } from '@/lib/data'
 import { priceToNumber } from '@/lib/format'
 import type { CartItem, Drop, Transaction } from '@/lib/types'
@@ -41,6 +42,10 @@ interface Store {
   // votes
   votes: Record<number, string>
   castVote: (productId: number, vote: string) => void
+  // account-backed money (from profile when signed in; local demo otherwise)
+  wishBalance: number
+  fakeSpendTotal: number
+  isPremium: boolean
   // theme
   theme: 'light' | 'dark'
   toggleTheme: () => void
@@ -61,6 +66,7 @@ interface Store {
 const Ctx = createContext<Store | null>(null)
 
 export function AppStore({ children }: { children: React.ReactNode }) {
+  const { profile } = useAuth()
   const [cart, setCart] = usePersistedState<CartItem[]>('wm.cart', [])
   const [savedTotal, setSavedTotal] = usePersistedState<number>('wm.saved', 0)
   const [wishlist, setWishlist] = usePersistedState<number[]>('wm.wishlist', [])
@@ -85,6 +91,11 @@ export function AppStore({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  // Prefer the server-backed profile when signed in; otherwise the local demo.
+  const wishBalance = profile ? profile.wish_balance : wallet.balance
+  const fakeSpendTotal = profile ? Number(profile.fake_spend_total) : savedTotal
+  const isPremium = profile?.is_premium ?? false
 
   const addToCart = useCallback((item: CartItem) => setCart((c) => [...c, item]), [setCart])
   const clearCart = useCallback(() => setCart([]), [setCart])
@@ -183,6 +194,9 @@ export function AppStore({ children }: { children: React.ReactNode }) {
       hasEntered,
       votes,
       castVote,
+      wishBalance,
+      fakeSpendTotal,
+      isPremium,
       theme,
       toggleTheme,
       drawerOpen,
@@ -198,7 +212,8 @@ export function AppStore({ children }: { children: React.ReactNode }) {
     [
       cart, addToCart, clearCart, savedTotal, checkout, wishlist, toggleWishlist, isWished,
       wallet, transactions, topUp, setDailyLimit, enterDrop, enteredDrops, hasEntered,
-      votes, castVote, theme, toggleTheme, drawerOpen, receipt, assistantOpen,
+      votes, castVote, wishBalance, fakeSpendTotal, isPremium,
+      theme, toggleTheme, drawerOpen, receipt, assistantOpen,
     ],
   )
 

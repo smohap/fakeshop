@@ -1,14 +1,25 @@
 'use client'
 import { useAppStore } from '@/context/AppStore'
+import { useAuth } from '@/context/AuthProvider'
 
 export function CartDrawer() {
   const { cart, drawerOpen, closeDrawer, checkout, showReceipt } = useAppStore()
+  const { user, authDisabled, openAuth } = useAuth()
 
-  function doCheckout() {
-    if (cart.length === 0) return
+  function runCheckout() {
     const summary = checkout()
     closeDrawer()
     setTimeout(() => showReceipt(summary), 180)
+  }
+
+  function doCheckout() {
+    if (cart.length === 0) return
+    // Checkout requires sign-in (unless Supabase isn't configured — demo mode).
+    if (!authDisabled && !user) {
+      openAuth(() => runCheckout())
+      return
+    }
+    runCheckout()
   }
 
   return (

@@ -34,8 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         className={`${archivo.variable} ${inter.variable} ${spaceMono.variable} font-body antialiased`}
       >
-        <AppStore>
-          <AuthProvider>
+        <AuthProvider>
+          <AppStore>
             <AmbientBackground />
             <TopBar />
             <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-10">
@@ -47,8 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <CartDrawer />
             <ReceiptModal />
             <AuthModal />
-          </AuthProvider>
-        </AppStore>
+          </AppStore>
+        </AuthProvider>
       </body>
     </html>
   )
