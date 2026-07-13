@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WishMart — Shop Anything. Buy Nothing.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F4F0;
+  --surface:#FFFFFF;
+  --ink:#14181A;
+  --ink-soft:#5A625C;
+  --ink-faint:#8A9089;
+  --line:#DCE3DC;
+  --intent:#2E9E4E;
+  --intent-dark:#1F7A3C;
+  --intent-tint:#E4F3E7;
+  --tag-real:#2E9E4E;
+  --tag-prototype:#E0942B;
+  --tag-ai:#7C5CE0;
+  --tag-design:#2F7DE0;
+  --tag-crowd:#E8486A;
+  --tag-community:#E0629A;
+  --display:'Archivo',sans-serif;
+  --body:'Inter',sans-serif;
+  --mono:'Space Mono',monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:var(--intent-tint);}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;} }
+
+/* ---------- App shell ---------- */
+.app{max-width:1180px;margin:0 auto;min-height:100vh;background:var(--paper);}
+
+.topbar{
+  position:sticky; top:0; z-index:40;
+  background:var(--paper); border-bottom:1px solid var(--line);
+  padding:14px 24px;
+}
+.topbar-row{display:flex; align-items:center; gap:20px;}
+.logo{font-family:var(--display); font-weight:900; font-size:20px; letter-spacing:-0.02em; white-space:nowrap;}
+.logo span{color:var(--intent);}
+.search{
+  flex:1; display:flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--line); border-radius:24px;
+  padding:9px 16px; color:var(--ink-faint); font-size:13px;
+}
+.search svg{flex-shrink:0;}
+.top-actions{display:flex; align-items:center; gap:14px;}
+.icon-btn{
+  position:relative; width:36px; height:36px; border-radius:50%;
+  border:1px solid var(--line); background:var(--surface);
+  display:flex; align-items:center; justify-content:center;
+}
+.badge{
+  position:absolute; top:-4px; right:-4px; background:var(--intent);
+  color:#fff; font-family:var(--mono); font-size:10px; font-weight:700;
+  min-width:16px; height:16px; border-radius:8px; display:flex; align-items:center; justify-content:center; padding:0 3px;
+}
+.wallet-pill{
+  display:flex; align-items:center; gap:6px; font-family:var(--mono); font-weight:700; font-size:12px;
+  background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:7px 14px; color:var(--ink);
+}
+.wallet-pill:hover{border-color:var(--ink);}
+.tab-flag{
+  font-family:var(--mono); font-size:8.5px; background:var(--tag-crowd); color:#fff; padding:2px 6px;
+  border-radius:8px; margin-left:6px; vertical-align:middle; letter-spacing:0.03em;
+}
+.saved-strip{
+  font-family:var(--mono); font-size:11px; color:var(--ink-soft);
+  padding:8px 24px 0 24px; display:flex; gap:6px; align-items:center;
+}
+.saved-strip strong{color:var(--intent-dark);}
+
+.tabs{display:flex; gap:4px; padding:14px 24px 0 24px; border-bottom:1px solid var(--line);}
+.tab{
+  font-family:var(--body); font-weight:600; font-size:13px; color:var(--ink-faint);
+  background:none; border:none; padding:10px 14px; border-bottom:2px solid transparent;
+}
+.tab.active{color:var(--ink); border-bottom-color:var(--intent);}
+
+.view{display:none; padding:24px;}
+.view.active{display:block; animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+/* ---------- Home ---------- */
+.cat-row{display:flex; gap:8px; overflow-x:auto; padding-bottom:16px; margin-bottom:8px;}
+.cat-pill{
+  flex-shrink:0; font-size:12.5px; font-weight:600; padding:8px 16px; border-radius:20px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-soft);
+}
+.cat-pill.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+.rail-head{display:flex; align-items:baseline; justify-content:space-between; margin:24px 0 12px 0;}
+.rail-head h2{font-family:var(--display); font-size:18px; margin:0; font-weight:800;}
+.rail-head span{font-family:var(--mono); font-size:11px; color:var(--ink-faint);}
+
+.grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);}}
+
+.pcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+  display:flex; flex-direction:column; transition:transform .15s ease, box-shadow .15s ease;
+}
+.pcard:hover{transform:translateY(-3px); box-shadow:0 8px 20px rgba(20,24,26,0.08);}
+.pcard-img{
+  height:130px; position:relative; display:flex; align-items:center; justify-content:center;
+  font-size:36px;
+}
+.pcard-tag{
+  position:absolute; top:8px; left:8px; font-family:var(--mono); font-size:9.5px; font-weight:700;
+  color:#fff; padding:3px 8px; border-radius:12px; letter-spacing:0.02em;
+}
+.pcard-wish{
+  position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%;
+  background:rgba(255,255,255,0.85); border:none; display:flex; align-items:center; justify-content:center; font-size:13px;
+}
+.pcard-body{padding:12px 14px 14px 14px; display:flex; flex-direction:column; gap:8px; flex:1;}
+.pcard-cat{font-family:var(--mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.05em;}
+.pcard-title{font-weight:700; font-size:13.5px; line-height:1.3;}
+.pcard-price{font-family:var(--mono); font-size:12.5px; color:var(--ink-soft);}
+.pcard-meter{margin-top:auto;}
+.meter-label{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint); margin-bottom:3px;}
+.meter-track{height:5px; background:var(--intent-tint); border-radius:3px; overflow:hidden;}
+.meter-fill{height:100%; background:var(--intent); border-radius:3px;}
+.pcard-cta{
+  margin-top:8px; width:100%; padding:8px; border-radius:6px; border:1px solid var(--ink);
+  background:var(--ink); color:#fff; font-size:12px; font-weight:700;
+}
+.pcard-cta:hover{background:var(--intent-dark); border-color:var(--intent-dark);}
+
+/* ---------- Product detail ---------- */
+.pdp{display:grid; grid-template-columns:1fr 1fr; gap:36px;}
+@media(max-width:860px){.pdp{grid-template-columns:1fr;}}
+.pdp-gallery-main{
+  height:340px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:90px;
+  position:relative; margin-bottom:10px;
+}
+.pdp-gallery-thumbs{display:flex; gap:8px;}
+.pdp-gallery-thumbs div{width:52px; height:52px; border-radius:6px; border:1px solid var(--line); background:var(--surface);}
+.pdp-tag{
+  display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; font-weight:700;
+  color:#fff; padding:5px 12px; border-radius:14px; margin-bottom:12px;
+}
+.pdp h1{font-family:var(--display); font-size:26px; margin:0 0 6px 0; font-weight:800; letter-spacing:-0.01em;}
+.pdp-creator{font-size:13px; color:var(--ink-soft); margin-bottom:16px;}
+.pdp-creator strong{color:var(--ink);}
+.pdp-price-row{display:flex; align-items:baseline; gap:10px; margin-bottom:18px;}
+.pdp-price{font-family:var(--mono); font-size:24px; font-weight:700;}
+.pdp-price-label{font-family:var(--mono); font-size:11px; color:var(--ink-faint);}
+
+.intent-box{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:18px;
+}
+.intent-box-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.intent-box-head span:first-child{font-weight:700; font-size:13px;}
+.intent-box-head span:last-child{font-family:var(--mono); font-weight:700; font-size:15px; color:var(--intent-dark);}
+.intent-track{height:10px; background:var(--intent-tint); border-radius:5px; overflow:hidden;}
+.intent-fill{height:100%; background:linear-gradient(90deg,var(--intent),var(--intent-dark)); border-radius:5px;}
+.intent-sub{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-top:8px;}
+
+.status-strip{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;}
+.status-chip{font-family:var(--mono); font-size:10px; background:var(--surface); border:1px solid var(--line); padding:5px 10px; border-radius:4px; color:var(--ink-soft);}
+
+.pdp-actions{display:flex; gap:10px; margin-bottom:20px;}
+.btn-primary{
+  flex:1; padding:13px; border-radius:8px; border:none; background:var(--ink); color:#fff;
+  font-weight:700; font-size:13.5px;
+}
+.btn-primary:hover{background:var(--intent-dark);}
+.btn-secondary{
+  padding:13px 18px; border-radius:8px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); font-weight:700; font-size:13.5px;
+}
+.btn-secondary:hover{border-color:var(--ink);}
+
+.vote-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;}
+.vote-chip{
+  font-size:12px; padding:7px 12px; border-radius:16px; border:1px solid var(--line); background:var(--surface); font-weight:600;
+}
+.vote-chip.selected{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+.pdp-desc{font-size:13.5px; color:var(--ink-soft); line-height:1.7; margin-bottom:20px;}
+.spec-table{width:100%; font-size:12.5px; border-collapse:collapse;}
+.spec-table td{padding:8px 0; border-bottom:1px solid var(--line);}
+.spec-table td:first-child{color:var(--ink-faint); font-family:var(--mono); width:40%;}
+
+.back-link{
+  display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink-soft);
+  background:none; border:none; margin-bottom:18px; padding:0;
+}
+.back-link:hover{color:var(--ink);}
+
+/* ---------- Try-on ---------- */
+.tryon-wrap{display:grid; grid-template-columns:340px 1fr; gap:32px;}
+@media(max-width:860px){.tryon-wrap{grid-template-columns:1fr;}}
+.tryon-stage{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px; height:420px;
+  display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+}
+.figure{width:150px; height:320px; position:relative;}
+.figure .head{width:44px; height:44px; border-radius:50%; background:#E6C9A8; position:absolute; top:0; left:53px;}
+.figure .torso{
+  width:110px; height:150px; border-radius:26px 26px 18px 18px; position:absolute; top:48px; left:20px;
+  transition:background .2s ease;
+}
+.figure .legs{width:100px; height:120px; background:#3A3F3C; border-radius:0 0 10px 10px; position:absolute; top:196px; left:25px;}
+.tryon-caption{position:absolute; bottom:14px; font-family:var(--mono); font-size:10.5px; color:var(--ink-faint);}
+.tryon-panel h3{font-family:var(--display); font-size:16px; margin:0 0 4px 0;}
+.tryon-panel > p{font-size:12.5px; color:var(--ink-soft); margin:0 0 20px 0;}
+.swatch-group{margin-bottom:22px;}
+.swatch-label{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;}
+.swatches{display:flex; gap:10px;}
+.swatch{width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer;}
+.swatch.selected{border-color:var(--ink); box-shadow:0 0 0 2px var(--paper);}
+.fit-readout{
+  background:var(--intent-tint); border:1px solid var(--intent); border-radius:8px; padding:12px 14px;
+  font-size:12.5px; color:var(--intent-dark); margin-top:8px; display:flex; gap:8px; align-items:flex-start;
+}
+
+/* ---------- Dashboard ---------- */
+.dash-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; flex-wrap:wrap; gap:12px;}
+.dash-head h1{font-family:var(--display); font-size:22px; margin:0 0 4px 0;}
+.dash-head p{margin:0; font-size:12.5px; color:var(--ink-soft);}
+.stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px;}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+.stat-label{font-family:var(--mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;}
+.stat-value{font-family:var(--display); font-size:26px; font-weight:800;}
+.stat-delta{font-family:var(--mono); font-size:11px; color:var(--intent-dark); margin-top:4px;}
+
+.dash-cols{display:grid; grid-template-columns:1.3fr 1fr; gap:16px;}
+@media(max-width:900px){.dash-cols{grid-template-columns:1fr;}}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px;}
+.panel h3{font-family:var(--display); font-size:14px; margin:0 0 14px 0;}
+
+.bars{display:flex; align-items:flex-end; gap:8px; height:120px;}
+.bars .bar{flex:1; background:linear-gradient(180deg,var(--intent),var(--intent-dark)); border-radius:4px 4px 0 0; position:relative;}
+.bars .bar span{position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:9px; color:var(--ink-faint);}
+
+.heat-grid{display:grid; grid-template-columns:repeat(10,1fr); gap:4px;}
+.heat-grid div{aspect-ratio:1; border-radius:3px;}
+
+.readiness{display:flex; align-items:center; gap:18px;}
+.gauge{width:96px; height:96px; border-radius:50%; position:relative; flex-shrink:0;}
+.gauge-inner{position:absolute; inset:10px; background:var(--surface); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column;}
+.gauge-inner strong{font-family:var(--display); font-size:20px;}
+.gauge-inner span{font-family:var(--mono); font-size:8px; color:var(--ink-faint);}
+.readiness-text{font-size:12.5px; color:var(--ink-soft);}
+
+.poll-row{margin-bottom:12px;}
+.poll-q{font-size:12.5px; font-weight:600; margin-bottom:6px;}
+.poll-bar{height:22px; background:var(--paper); border-radius:4px; overflow:hidden; display:flex; align-items:center; margin-bottom:4px;}
+.poll-fill{height:100%; background:var(--intent-tint); display:flex; align-items:center; padding-left:8px; font-family:var(--mono); font-size:10px; color:var(--intent-dark);}
+
+/* ---------- Wallet ---------- */
+.wallet-wrap{display:grid; grid-template-columns:340px 1fr; gap:28px;}
+@media(max-width:900px){.wallet-wrap{grid-template-columns:1fr;}}
+.wishcard{
+  width:100%; aspect-ratio:1.586; border-radius:16px; padding:22px 24px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#1B2320 0%, var(--ink) 55%, var(--intent-dark) 130%);
+  color:#fff; display:flex; flex-direction:column; justify-content:space-between;
+}
+.wishcard::after{
+  content:""; position:absolute; right:-40px; top:-40px; width:180px; height:180px; border-radius:50%;
+  background:radial-gradient(circle, rgba(46,158,78,0.35), transparent 70%);
+}
+.wishcard-top{display:flex; justify-content:space-between; align-items:flex-start; z-index:1;}
+.wishcard-brand{font-family:var(--display); font-weight:900; font-size:14px; letter-spacing:0.02em;}
+.wishcard-locked{font-family:var(--mono); font-size:8.5px; opacity:0.7; border:1px solid rgba(255,255,255,0.3); padding:2px 6px; border-radius:8px;}
+.wishcard-balance-label{font-family:var(--mono); font-size:9px; opacity:0.6; margin-bottom:2px;}
+.wishcard-balance{font-family:var(--display); font-size:30px; font-weight:800; z-index:1;}
+.wishcard-num{font-family:var(--mono); font-size:13px; letter-spacing:0.12em; opacity:0.85; z-index:1;}
+.wishcard-bottom{display:flex; justify-content:space-between; align-items:flex-end; font-family:var(--mono); font-size:9px; opacity:0.7; z-index:1;}
+
+.limit-box{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+.limit-box h4{font-family:var(--display); font-size:13px; margin:0 0 4px 0;}
+.limit-box p{font-size:11.5px; color:var(--ink-soft); margin:0 0 12px 0;}
+.limit-row{display:flex; align-items:center; gap:10px;}
+.limit-row input[type="range"]{flex:1; accent-color:var(--intent);}
+.limit-value{font-family:var(--mono); font-weight:700; font-size:13px; min-width:70px; text-align:right;}
+.limit-save{margin-top:12px; width:100%; padding:9px; border-radius:6px; border:1px solid var(--line); background:var(--paper); font-weight:700; font-size:12px;}
+.limit-save:hover{border-color:var(--ink);}
+
+.topup-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px;}
+.topup-tile{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 10px; text-align:center;
+}
+.topup-tile:hover{border-color:var(--ink);}
+.topup-coins{font-family:var(--display); font-weight:800; font-size:16px;}
+.topup-coins small{font-family:var(--mono); font-size:9px; color:var(--ink-faint); font-weight:400; display:block;}
+.topup-real{font-family:var(--mono); font-size:11px; color:var(--intent-dark); margin:6px 0 10px 0;}
+.topup-btn{width:100%; padding:7px; border-radius:6px; border:none; background:var(--ink); color:#fff; font-size:11.5px; font-weight:700;}
+.topup-btn:hover{background:var(--intent-dark);}
+.topup-note{font-family:var(--mono); font-size:10px; color:var(--ink-faint); margin-bottom:20px;}
+
+.tx-list{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+.tx-row{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); font-size:12.5px;}
+.tx-row:last-child{border-bottom:none;}
+.tx-row .tx-desc{color:var(--ink);}
+.tx-row .tx-meta{font-family:var(--mono); font-size:10px; color:var(--ink-faint);}
+.tx-amt{font-family:var(--mono); font-weight:700; font-size:12.5px;}
+.tx-amt.pos{color:var(--intent-dark);}
+.tx-amt.neg{color:var(--ink-soft);}
+.tx-amt.real{color:var(--tag-crowd);}
+
+/* ---------- Demand Drops ---------- */
+.drops-banner{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin-bottom:20px;
+  display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.drops-banner p{margin:0; font-size:12px; color:var(--ink-soft); max-width:640px;}
+.drops-banner a{color:var(--intent-dark); font-weight:700; text-decoration:none;}
+.drop-card{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column;}
+.drop-img{height:150px; display:flex; align-items:center; justify-content:center; font-size:44px; position:relative;}
+.drop-premium{position:absolute; top:10px; left:10px; background:var(--ink); color:#fff; font-family:var(--mono); font-size:9px; font-weight:700; padding:4px 9px; border-radius:10px;}
+.drop-winners{position:absolute; top:10px; right:10px; background:var(--intent); color:#fff; font-family:var(--mono); font-size:9px; font-weight:700; padding:4px 9px; border-radius:10px;}
+.drop-body{padding:14px 16px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1;}
+.drop-title{font-weight:700; font-size:14px;}
+.drop-sub{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint);}
+.drop-price-row{display:flex; justify-content:space-between; align-items:center; margin-top:4px;}
+.drop-price{font-family:var(--mono); font-weight:700; font-size:14px;}
+.drop-price small{font-weight:400; color:var(--ink-faint); font-size:9.5px;}
+.drop-entries{font-family:var(--mono); font-size:10px; color:var(--ink-faint);}
+.drop-odds{font-family:var(--mono); font-size:10px; color:var(--ink-soft); background:var(--paper); padding:6px 8px; border-radius:6px;}
+.drop-enter{margin-top:6px; padding:10px; border-radius:8px; border:none; background:var(--ink); color:#fff; font-weight:700; font-size:12.5px;}
+.drop-enter:hover{background:var(--intent-dark);}
+.drop-enter.entered{background:var(--intent-tint); color:var(--intent-dark); cursor:default;}
+
+/* ---------- Cart drawer ---------- */
+.drawer-overlay{
+  position:fixed; inset:0; background:rgba(20,24,26,0.35); z-index:90; opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.drawer-overlay.open{opacity:1; pointer-events:auto;}
+.drawer{
+  position:fixed; top:0; right:0; height:100%; width:380px; max-width:92vw; background:var(--surface);
+  z-index:91; transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column;
+  box-shadow:-8px 0 30px rgba(20,24,26,0.15);
+}
+.drawer.open{transform:translateX(0);}
+.drawer-head{padding:20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+.drawer-head h3{font-family:var(--display); font-size:16px; margin:0;}
+.drawer-close{background:none; border:none; font-size:20px; color:var(--ink-faint); line-height:1;}
+.drawer-items{flex:1; overflow-y:auto; padding:14px 20px;}
+.drawer-item{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+.drawer-item-img{width:52px; height:52px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:22px;}
+.drawer-item-info{flex:1;}
+.drawer-item-info b{font-size:12.5px; display:block;}
+.drawer-item-info small{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint);}
+.drawer-empty{padding:40px 20px; text-align:center; color:var(--ink-faint); font-size:12.5px;}
+.drawer-foot{padding:18px 20px; border-top:1px solid var(--line);}
+.drawer-note{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-bottom:12px; text-align:center;}
+
+/* ---------- Receipt (signature moment) ---------- */
+.receipt-overlay{
+  position:fixed; inset:0; background:rgba(20,24,26,0.55); z-index:99; display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.receipt-overlay.open{opacity:1; pointer-events:auto;}
+.receipt-slot{width:280px; overflow:hidden; height:0; transition:height .55s cubic-bezier(.2,.8,.2,1);}
+.receipt-overlay.open .receipt-slot{height:420px;}
+.receipt{
+  width:280px; background:#fff; font-family:var(--mono); font-size:11px; color:#222;
+  padding:22px 18px 26px 18px; position:relative;
+  clip-path: polygon(0% 0%,100% 0%,100% 97%,96% 100%,92% 97%,88% 100%,84% 97%,80% 100%,76% 97%,72% 100%,68% 97%,64% 100%,60% 97%,56% 100%,52% 97%,48% 100%,44% 97%,40% 100%,36% 97%,32% 100%,28% 97%,24% 100%,20% 97%,16% 100%,12% 97%,8% 100%,4% 97%,0% 100%);
+}
+.receipt-title{font-family:var(--display); font-weight:900; font-size:16px; text-align:center; margin-bottom:2px; letter-spacing:0.02em;}
+.receipt-sub{text-align:center; font-size:9.5px; color:#888; margin-bottom:14px;}
+.receipt hr{border:none; border-top:1px dashed #ccc; margin:10px 0;}
+.receipt-row{display:flex; justify-content:space-between; margin-bottom:4px;}
+.receipt-total{display:flex; justify-content:space-between; font-weight:700; font-size:13px; margin-top:8px;}
+.receipt-charged{
+  text-align:center; margin:14px 0; font-size:20px; font-weight:700; letter-spacing:0.03em;
+}
+.receipt-msg{text-align:center; font-size:10px; color:#555; line-height:1.5; margin-bottom:10px;}
+.receipt-intent{background:var(--intent-tint); padding:8px; text-align:center; border-radius:2px; color:var(--intent-dark); font-weight:700; margin-top:10px;}
+.receipt-close-wrap{text-align:center; margin-top:18px;}
+.receipt-close{
+  font-family:var(--body); background:var(--ink); color:#fff; border:none; padding:10px 22px; border-radius:6px; font-size:12.5px; font-weight:700;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="logo">Wish<span>Mart</span></div>
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search products, creators, or "things that don't exist yet"…
+      </div>
+      <div class="top-actions">
+        <button class="wallet-pill" onclick="switchView('wallet')" title="WishCard balance">
+          💳 <span id="topWalletBalance">2,400</span> WC
+        </button>
+        <button class="icon-btn" title="Wishlist">♡</button>
+        <button class="icon-btn" id="cartBtn" title="Cart">
+          🛍
+          <span class="badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="saved-strip">You've "spent" <strong id="savedTotal">$0</strong> and saved every cent of it — 100% guilt-free.</div>
+    <div class="tabs">
+      <button class="tab active" data-view="home">Home</button>
+      <button class="tab" data-view="product">Product Page</button>
+      <button class="tab" data-view="tryon">Try&#8209;On</button>
+      <button class="tab" data-view="drops">Demand Drops <span class="tab-flag">WIN REAL ITEMS</span></button>
+      <button class="tab" data-view="wallet">Wallet</button>
+      <button class="tab" data-view="dashboard">Creator Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ===================== HOME ===================== -->
+  <div class="view active" id="view-home">
+    <div class="cat-row" id="catRow"></div>
+
+    <div class="rail-head"><h2>🚀 Most Wanted This Week</h2><span>SORTED BY PURCHASE INTENT</span></div>
+    <div class="grid" id="gridWanted"></div>
+
+    <div class="rail-head"><h2>✨ New Concepts</h2><span>FRESH FROM CREATORS</span></div>
+    <div class="grid" id="gridNew"></div>
+  </div>
+
+  <!-- ===================== PRODUCT DETAIL ===================== -->
+  <div class="view" id="view-product">
+    <button class="back-link" onclick="switchView('home')">&larr; Back to marketplace</button>
+    <div class="pdp" id="pdpRoot"></div>
+  </div>
+
+  <!-- ===================== TRY-ON ===================== -->
+  <div class="view" id="view-tryon">
+    <div class="rail-head"><h2>👗 Virtual Try‑On</h2><span>NO MIRROR REQUIRED</span></div>
+    <div class="tryon-wrap">
+      <div class="tryon-stage">
+        <div class="figure">
+          <div class="head"></div>
+          <div class="torso" id="figTorso" style="background:#E0942B;"></div>
+          <div class="legs"></div>
+        </div>
+        <div class="tryon-caption">LIVE PREVIEW · SELFIE MODE OFF</div>
+      </div>
+      <div class="tryon-panel">
+        <h3>Prototype Field Jacket</h3>
+        <p>🧪 Prototype — try before it's ever made. Your fit feedback goes straight to the creator's testing dashboard.</p>
+
+        <div class="swatch-group">
+          <div class="swatch-label">Color</div>
+          <div class="swatches" id="colorSwatches"></div>
+        </div>
+
+        <div class="swatch-group">
+          <div class="swatch-label">Size</div>
+          <div class="swatches" id="sizeSwatches" style="gap:8px;"></div>
+        </div>
+
+        <div class="fit-readout">✅ <span>Great fit — shoulder and sleeve length match your saved measurements.</span></div>
+
+        <div class="pdp-actions" style="margin-top:20px;">
+          <button class="btn-primary" onclick="openCheckout({name:'Prototype Field Jacket', emoji:'🧥', price:'$128', tag:'prototype'})">Add fitted item to cart</button>
+          <button class="btn-secondary">Save look</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== WALLET ===================== -->
+  <div class="view" id="view-wallet">
+    <div class="rail-head"><h2>💳 WishCard</h2><span>PLATFORM-LOCKED BALANCE</span></div>
+    <div class="wallet-wrap">
+      <div>
+        <div class="wishcard">
+          <div class="wishcard-top">
+            <div>
+              <div class="wishcard-brand">WishCard</div>
+              <div class="wishcard-locked">WISHMART ONLY</div>
+            </div>
+            <div style="font-size:22px;">💳</div>
+          </div>
+          <div>
+            <div class="wishcard-balance-label">AVAILABLE BALANCE</div>
+            <div class="wishcard-balance"><span id="walletBalance">2,400</span> WC</div>
+          </div>
+          <div class="wishcard-bottom">
+            <span class="wishcard-num" id="walletCardNum">•••• •••• •••• 4471</span>
+            <span>DAILY LIMIT: <span id="walletLimitDisplay">1,000</span> WC</span>
+          </div>
+        </div>
+
+        <div class="limit-box">
+          <h4>Spending limit</h4>
+          <p>Caps how many WishCoins can leave this card per day. Applies to Demand Drop entries only — browsing and fake purchases are always free.</p>
+          <div class="limit-row">
+            <input type="range" min="100" max="5000" step="100" value="1000" id="limitSlider" oninput="document.getElementById('limitLive').textContent = Number(this.value).toLocaleString();">
+            <span class="limit-value"><span id="limitLive">1,000</span> WC/day</span>
+          </div>
+          <button class="limit-save" onclick="saveLimit()">Save spending limit</button>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-family:var(--display); font-size:15px; margin:0 0 4px 0;">Top up WishCoins</h3>
+        <p style="font-size:12px; color:var(--ink-soft); margin:0 0 14px 0;">A small real-money fee converts to WishCoins. This is the only step on WishMart that charges an actual card.</p>
+        <div class="topup-grid" id="topupGrid"></div>
+        <div class="topup-note">🔒 REAL CHARGE · PROCESSED SECURELY · NON-REFUNDABLE · WISHCOINS NEVER CONVERT BACK TO CASH</div>
+
+        <h3 style="font-family:var(--display); font-size:15px; margin:0 0 12px 0;">Recent activity</h3>
+        <div class="tx-list" id="txList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DEMAND DROPS ===================== -->
+  <div class="view" id="view-drops">
+    <div class="rail-head"><h2>🚀 Demand Drops</h2><span>PREMIUM · REAL PRODUCTS AT STAKE</span></div>
+    <div class="drops-banner">
+      <p>Sellers list a real product at a WishCoin price to gauge demand. Every entrant helps prove the market — a set number of entrants, chosen by the seller, receive the actual product. <strong>No purchase necessary:</strong> <a href="#">get a free daily entry</a> without spending WishCoins.</p>
+    </div>
+    <div class="grid" id="dropsGrid"></div>
+  </div>
+
+  <!-- ===================== CREATOR DASHBOARD ===================== -->
+  <div class="view" id="view-dashboard">
+    <div class="dash-head">
+      <div>
+        <h1>Prototype Field Jacket — Creator Dashboard</h1>
+        <p>🧪 Prototype · Testing stage · Live since 14 days</p>
+      </div>
+      <button class="btn-secondary">Export report</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Purchase intent</div><div class="stat-value">82%</div><div class="stat-delta">▲ 6% this week</div></div>
+      <div class="stat-card"><div class="stat-label">Fake purchases</div><div class="stat-value">1,204</div><div class="stat-delta">▲ 312 this week</div></div>
+      <div class="stat-card"><div class="stat-label">Wishlist adds</div><div class="stat-value">3,890</div><div class="stat-delta">▲ 18% this week</div></div>
+      <div class="stat-card"><div class="stat-label">Price acceptance</div><div class="stat-value">$128</div><div class="stat-delta">71% said "fair"</div></div>
+    </div>
+
+    <div class="dash-cols">
+      <div>
+        <div class="panel">
+          <h3>Weekly demand trend</h3>
+          <div class="bars" id="dashBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Demand heatmap — where intent is strongest</h3>
+          <div class="heat-grid" id="heatGrid"></div>
+        </div>
+        <div class="panel">
+          <h3>Prototype poll — "Should we manufacture this?"</h3>
+          <div class="poll-row">
+            <div class="poll-q">Yes, ship it</div>
+            <div class="poll-bar"><div class="poll-fill" style="width:74%;">74%</div></div>
+          </div>
+          <div class="poll-row">
+            <div class="poll-q">Only if price drops</div>
+            <div class="poll-bar"><div class="poll-fill" style="width:19%; background:#F4E3CF; color:var(--tag-prototype);">19%</div></div>
+          </div>
+          <div class="poll-row">
+            <div class="poll-q">Not for me</div>
+            <div class="poll-bar"><div class="poll-fill" style="width:7%; background:#F3DCE2; color:var(--tag-crowd);">7%</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Launch Readiness Index</h3>
+          <div class="readiness">
+            <div class="gauge" style="background:conic-gradient(var(--intent) 0% 79%, var(--intent-tint) 79% 100%);">
+              <div class="gauge-inner"><strong>79</strong><span>/ 100</span></div>
+            </div>
+            <div class="readiness-text">Strong intent and sentiment. Pricing acceptance is the limiting factor — consider testing a $109 tier before manufacturing.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>AI sentiment summary</h3>
+          <p style="font-size:12.5px; color:var(--ink-soft); line-height:1.6; margin:0;">Most testers love the fit and the water-resistant shell, but find the expected price a little high for a jacket without pockets. Adding two front pockets is the single most requested change.</p>
+        </div>
+        <div class="panel">
+          <h3>Launch a Demand Drop <span class="tab-flag" style="background:var(--tag-ai);">CREATOR PRO</span></h3>
+          <p style="font-size:12px; color:var(--ink-soft); margin:0 0 14px 0;">List this real product at a WishCoin price. A set number of entrants win the physical item — everyone else's entry still counts as demand data.</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <label style="font-family:var(--mono); font-size:10px; color:var(--ink-faint);">ENTRY PRICE (WISHCOINS)
+              <input type="number" value="450" style="width:100%; margin-top:4px; padding:9px 10px; border-radius:6px; border:1px solid var(--line); font-family:var(--mono); font-size:12.5px;">
+            </label>
+            <label style="font-family:var(--mono); font-size:10px; color:var(--ink-faint);">NUMBER OF WINNERS
+              <input type="number" value="5" style="width:100%; margin-top:4px; padding:9px 10px; border-radius:6px; border:1px solid var(--line); font-family:var(--mono); font-size:12.5px;">
+            </label>
+            <label style="font-family:var(--mono); font-size:10px; color:var(--ink-faint);">ENTRY WINDOW CLOSES
+              <input type="date" style="width:100%; margin-top:4px; padding:9px 10px; border-radius:6px; border:1px solid var(--line); font-family:var(--mono); font-size:12.5px;">
+            </label>
+            <button class="btn-primary" style="margin-top:4px;" onclick="alert('Demand Drop saved as draft — legal review required before publishing.')">Save draft</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Top cities by intent</h3>
+          <table style="width:100%; font-size:12px; border-collapse:collapse;">
+            <tr><td style="padding:6px 0; color:var(--ink-soft);">Auckland, NZ</td><td style="text-align:right; font-family:var(--mono); color:var(--intent-dark);">92</td></tr>
+            <tr><td style="padding:6px 0; color:var(--ink-soft);">Melbourne, AU</td><td style="text-align:right; font-family:var(--mono); color:var(--intent-dark);">87</td></tr>
+            <tr><td style="padding:6px 0; color:var(--ink-soft);">Portland, US</td><td style="text-align:right; font-family:var(--mono); color:var(--intent-dark);">81</td></tr>
+            <tr><td style="padding:6px 0; color:var(--ink-soft);">Berlin, DE</td><td style="text-align:right; font-family:var(--mono); color:var(--intent-dark);">76</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== CART DRAWER ===================== -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h3>Your cart</h3><button class="drawer-close" onclick="closeDrawer()">×</button></div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="drawer-note">Checking out records intent only — no card, no charge.</div>
+    <button class="btn-primary" style="width:100%;" onclick="doCheckout()">Checkout — $0.00 charged</button>
+  </div>
+</div>
+
+<!-- ===================== RECEIPT (signature moment) ===================== -->
+<div class="receipt-overlay" id="receiptOverlay">
+  <div class="receipt-slot">
+    <div class="receipt">
+      <div class="receipt-title">WISHMART</div>
+      <div class="receipt-sub">INTENT RECEIPT · NOT AN INVOICE</div>
+      <hr>
+      <div id="receiptLines"></div>
+      <hr>
+      <div class="receipt-row"><span>ITEMS</span><span id="receiptCount">0</span></div>
+      <div class="receipt-total"><span>AMOUNT CHARGED</span><span>$0.00</span></div>
+      <div class="receipt-charged">$0.00 CHARGED</div>
+      <div class="receipt-msg">Thanks! Your purchase intent has<br>been recorded. Creators now know<br>people want this. No money moved.</div>
+      <div class="receipt-intent" id="receiptIntent">+180 INTENT PTS TO CREATORS</div>
+      <div class="receipt-close-wrap"><button class="receipt-close" onclick="closeReceipt()">Keep browsing</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Data ---------------- */
+const TAG_META = {
+  real:{label:'✅ Real Product', color:'var(--tag-real)'},
+  prototype:{label:'🧪 Prototype', color:'var(--tag-prototype)'},
+  ai:{label:'✨ AI Concept', color:'var(--tag-ai)'},
+  design:{label:'✏️ Design Sketch', color:'var(--tag-design)'},
+  crowd:{label:'🚀 Coming Soon', color:'var(--tag-crowd)'},
+  community:{label:'🎨 Community', color:'var(--tag-community)'}
+};
+
+const CATEGORIES = ['All','Fashion','Electronics','Home','Jewelry','Shoes','Beauty','Furniture','Food Concepts'];
+
+const PRODUCTS = [
+  {id:1, name:'Solar-Weave Field Jacket', cat:'Fashion', tag:'prototype', price:'$128', intent:82, emoji:'🧥', bg:'#F4E3CF', creator:'Auri Studio', stage:'Testing'},
+  {id:2, name:'Glow Halo Pendant', cat:'Jewelry', tag:'ai', price:'$64', intent:71, emoji:'💠', bg:'#E9E2FB', creator:'Nova Forms', stage:'Sketch'},
+  {id:3, name:'Ridgeline Trail Runners', cat:'Shoes', tag:'crowd', price:'$139', intent:91, emoji:'👟', bg:'#FBE1E7', creator:'Kip & Co', stage:'Manufacturing'},
+  {id:4, name:'Modular Balcony Planter', cat:'Home', tag:'community', price:'$46', intent:64, emoji:'🪴', bg:'#FBE1EE', creator:'The Commons', stage:'Idea'},
+  {id:5, name:'Featherlight Desk Lamp', cat:'Electronics', tag:'real', price:'$59', intent:96, emoji:'💡', bg:'#DFF3E4', creator:'Lumen Co', stage:'Released'},
+  {id:6, name:'Cloudmilk Serum Stick', cat:'Beauty', tag:'design', price:'$22', intent:58, emoji:'🧴', bg:'#DDEBFB', creator:'Bloom Lab', stage:'Sketch'},
+  {id:7, name:'Terra Nesting Bowls', cat:'Home', tag:'ai', price:'$38', intent:69, emoji:'🥣', bg:'#E9E2FB', creator:'Studio Kiln', stage:'Sketch'},
+  {id:8, name:'Aero Mesh Backpack', cat:'Fashion', tag:'prototype', price:'$97', intent:88, emoji:'🎒', bg:'#F4E3CF', creator:'Roam Supply', stage:'Testing'},
+  {id:9, name:'Mochi Cloud Mug', cat:'Food Concepts', tag:'community', price:'$18', intent:77, emoji:'☕', bg:'#FBE1EE', creator:'The Commons', stage:'Idea'},
+  {id:10, name:'Orbit Wireless Ring Light', cat:'Electronics', tag:'crowd', price:'$74', intent:85, emoji:'💍', bg:'#FBE1E7', creator:'Lumen Co', stage:'Manufacturing'},
+  {id:11, name:'Driftwood Sunglasses', cat:'Fashion', tag:'real', price:'$54', intent:93, emoji:'🕶️', bg:'#DFF3E4', creator:'Kip & Co', stage:'Released'},
+  {id:12, name:'Petal Fold Umbrella', cat:'Home', tag:'design', price:'$41', intent:52, emoji:'☂️', bg:'#DDEBFB', creator:'Auri Studio', stage:'Sketch'},
+];
+
+let activeCat = 'All';
+let cart = [];
+let currentProductId = 1;
+
+/* ---------------- Rendering helpers ---------------- */
+function tagChip(tagKey, size){
+  const t = TAG_META[tagKey];
+  return `<span class="pcard-tag" style="background:${t.color}">${t.label}</span>`;
+}
+
+function productCard(p){
+  return `
+  <div class="pcard" onclick="openProduct(${p.id})">
+    <div class="pcard-img" style="background:${p.bg}">
+      ${tagChip(p.tag)}
+      <button class="pcard-wish" onclick="event.stopPropagation(); this.textContent=this.textContent==='♡'?'❤':'♡';">♡</button>
+      ${p.emoji}
+    </div>
+    <div class="pcard-body">
+      <div class="pcard-cat">${p.cat} · by ${p.creator}</div>
+      <div class="pcard-title">${p.name}</div>
+      <div class="pcard-price">Expected ${p.price}</div>
+      <div class="pcard-meter">
+        <div class="meter-label"><span>PURCHASE INTENT</span><span>${p.intent}%</span></div>
+        <div class="meter-track"><div class="meter-fill" style="width:${p.intent}%;"></div></div>
+      </div>
+      <button class="pcard-cta" onclick="event.stopPropagation(); openCheckout({name:'${p.name}', emoji:'${p.emoji}', price:'${p.price}', tag:'${p.tag}'});">Add to cart</button>
+    </div>
+  </div>`;
+}
+
+function renderCategories(){
+  document.getElementById('catRow').innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-pill ${c===activeCat?'active':''}" onclick="setCategory('${c}')">${c}</button>`
+  ).join('');
+}
+function setCategory(c){ activeCat = c; renderCategories(); renderGrids(); }
+
+function renderGrids(){
+  const filtered = activeCat==='All' ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeCat);
+  const wanted = [...filtered].sort((a,b)=>b.intent-a.intent).slice(0,4);
+  const fresh = [...filtered].filter(p=>p.stage==='Sketch'||p.stage==='Idea').slice(0,4);
+  document.getElementById('gridWanted').innerHTML = wanted.map(productCard).join('') || '<p style="color:var(--ink-faint); font-size:13px;">Nothing here yet — try another category.</p>';
+  document.getElementById('gridNew').innerHTML = fresh.map(productCard).join('') || '<p style="color:var(--ink-faint); font-size:13px;">No fresh concepts in this category right now.</p>';
+}
+
+/* ---------------- View switching ---------------- */
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelector(`.tab[data-view="${name}"]`).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>switchView(t.dataset.view)));
+
+/* ---------------- Product detail ---------------- */
+function openProduct(id){
+  currentProductId = id;
+  renderProduct();
+  switchView('product');
+}
+function renderProduct(){
+  const p = PRODUCTS.find(x=>x.id===currentProductId);
+  const t = TAG_META[p.tag];
+  document.getElementById('pdpRoot').innerHTML = `
+    <div>
+      <div class="pdp-gallery-main" style="background:${p.bg}; font-size:100px;">${p.emoji}</div>
+      <div class="pdp-gallery-thumbs">
+        <div style="background:${p.bg}"></div><div style="background:${p.bg}"></div><div style="background:${p.bg}"></div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-faint);">AR</div>
+      </div>
+    </div>
+    <div>
+      <span class="pdp-tag" style="background:${t.color}">${t.label}</span>
+      <h1>${p.name}</h1>
+      <div class="pdp-creator">By <strong>${p.creator}</strong> · Verified Designer</div>
+      <div class="pdp-price-row">
+        <div class="pdp-price">${p.price}</div>
+        <div class="pdp-price-label">EXPECTED PRICE · NOT CHARGED</div>
+      </div>
+
+      <div class="intent-box">
+        <div class="intent-box-head"><span>Purchase Intent Meter</span><span>${p.intent}%</span></div>
+        <div class="intent-track"><div class="intent-fill" style="width:${p.intent}%;"></div></div>
+        <div class="intent-sub">4,102 SHOPPERS HAVE WEIGHED IN THIS MONTH</div>
+      </div>
+
+      <div class="status-strip">
+        <span class="status-chip">STAGE: ${p.stage.toUpperCase()}</span>
+        <span class="status-chip">MFG COUNTRY: TBD</span>
+        <span class="status-chip">EST. RELEASE: Q3</span>
+        <span class="status-chip">PATENT: PENDING</span>
+      </div>
+
+      <div class="pdp-actions">
+        <button class="btn-primary" onclick="openCheckout({name:'${p.name}', emoji:'${p.emoji}', price:'${p.price}', tag:'${p.tag}'})">Add to cart</button>
+        <button class="btn-secondary">♡ Wishlist</button>
+        <button class="btn-secondary" onclick="switchView('tryon')">Try it on</button>
+      </div>
+
+      <div class="vote-row" id="voteRow"></div>
+
+      <p class="pdp-desc">${voiceDescription(p)}</p>
+
+      <table class="spec-table">
+        <tr><td>Materials</td><td>Recycled ripstop shell, YKK hardware</td></tr>
+        <tr><td>Manufacturing status</td><td>${p.stage}</td></tr>
+        <tr><td>Environmental impact</td><td>Low — 62% recycled input</td></tr>
+        <tr><td>Would recommend</td><td>89% of testers</td></tr>
+      </table>
+    </div>
+  `;
+  renderVotes();
+}
+function voiceDescription(p){
+  return `This ${p.cat.toLowerCase()} concept from ${p.creator} is currently in the ${p.stage.toLowerCase()} stage. Add it to your cart to record your purchase intent — creators use signals like yours to decide what actually gets made, without spending a cent of your money.`;
+}
+const VOTES = [
+  {k:'love', label:'Love It ❤️'}, {k:'buy', label:'Would Buy 💰'}, {k:'maybe', label:'Maybe 🤔'},
+  {k:'expensive', label:'Too Expensive 💸'}, {k:'improve', label:'Needs Improvement 🔧'}, {k:'no', label:'Not Interested 👎'}
+];
+let selectedVote = null;
+function renderVotes(){
+  document.getElementById('voteRow').innerHTML = VOTES.map(v =>
+    `<button class="vote-chip ${selectedVote===v.k?'selected':''}" onclick="castVote('${v.k}')">${v.label}</button>`
+  ).join('');
+}
+function castVote(k){ selectedVote = k; renderVotes(); }
+
+/* ---------------- Cart + Checkout + Receipt ---------------- */
+function openCheckout(item){
+  cart.push(item);
+  updateCartBadge();
+  openDrawer();
+}
+function updateCartBadge(){ document.getElementById('cartBadge').textContent = cart.length; }
+function renderDrawer(){
+  const el = document.getElementById('drawerItems');
+  if(cart.length===0){ el.innerHTML = '<div class="drawer-empty">Your cart is empty. Add something you\'d never actually buy money for.</div>'; return; }
+  el.innerHTML = cart.map(i => `
+    <div class="drawer-item">
+      <div class="drawer-item-img" style="background:var(--paper);">${i.emoji}</div>
+      <div class="drawer-item-info"><b>${i.name}</b><small>${i.price} EXPECTED · $0.00 CHARGED</small></div>
+    </div>`).join('');
+}
+function openDrawer(){ renderDrawer(); document.getElementById('drawer').classList.add('open'); document.getElementById('drawerOverlay').classList.add('open'); }
+function closeDrawer(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('open'); }
+document.getElementById('cartBtn').addEventListener('click', openDrawer);
+
+function doCheckout(){
+  if(cart.length===0) return;
+  const lines = cart.map(i => `<div class="receipt-row"><span>${i.emoji} ${i.name.slice(0,20)}</span><span>${i.price}</span></div>`).join('');
+  document.getElementById('receiptLines').innerHTML = lines;
+  document.getElementById('receiptCount').textContent = cart.length;
+  document.getElementById('receiptIntent').textContent = `+${cart.length*60} INTENT PTS TO CREATORS`;
+  closeDrawer();
+  setTimeout(()=>{
+    document.getElementById('receiptOverlay').classList.add('open');
+  }, 200);
+}
+function closeReceipt(){
+  document.getElementById('receiptOverlay').classList.remove('open');
+  const saved = document.getElementById('savedTotal');
+  const current = parseInt(saved.textContent.replace('$','').replace(/,/g,'')) || 0;
+  const added = cart.reduce((sum,i)=>sum + parseInt(i.price.replace('$','')), 0);
+  saved.textContent = '$' + (current+added).toLocaleString();
+  cart = [];
+  updateCartBadge();
+}
+
+/* ---------------- Try-on interactivity ---------------- */
+const COLORS = [
+  {hex:'#E0942B', name:'Rust'}, {hex:'#2F7DE0', name:'Ocean'}, {hex:'#14181A', name:'Ink'}, {hex:'#7C5CE0', name:'Violet'}
+];
+const SIZES = ['XS','S','M','L','XL'];
+document.getElementById('colorSwatches').innerHTML = COLORS.map((c,i)=>
+  `<button class="swatch ${i===0?'selected':''}" style="background:${c.hex}" onclick="pickColor('${c.hex}', this)"></button>`
+).join('');
+document.getElementById('sizeSwatches').innerHTML = SIZES.map((s,i)=>
+  `<button class="swatch ${s==='M'?'selected':''}" style="border-radius:6px; background:var(--surface); border:1px solid var(--line); font-size:11px; font-weight:700; width:34px; height:34px;" onclick="pickSize(this)">${s}</button>`
+).join('');
+function pickColor(hex, btn){
+  document.getElementById('figTorso').style.background = hex;
+  document.querySelectorAll('#colorSwatches .swatch').forEach(s=>s.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function pickSize(btn){
+  document.querySelectorAll('#sizeSwatches .swatch').forEach(s=>{s.classList.remove('selected'); s.style.background='var(--surface)'; s.style.color='var(--ink)';});
+  btn.classList.add('selected'); btn.style.background='var(--ink)'; btn.style.color='#fff';
+}
+
+/* ---------------- Wallet ---------------- */
+let walletBalance = 2400;
+let dailyLimit = 1000;
+const TOPUPS = [
+  {coins:1000, real:'$0.99'}, {coins:2500, real:'$1.99'}, {coins:6000, real:'$3.99'}
+];
+let transactions = [
+  {desc:'WishCoins purchased', meta:'Card ending 4471', amt:'+1,000 WC', cls:'pos'},
+  {desc:'Entered "Ridgeline Trail Runners" Drop', meta:'Demand Drop entry', amt:'-450 WC', cls:'neg'},
+  {desc:'Real-money top-up', meta:'$1.99 charged', amt:'+2,500 WC', cls:'real'},
+];
+
+function renderWallet(){
+  document.getElementById('walletBalance').textContent = walletBalance.toLocaleString();
+  document.getElementById('topWalletBalance').textContent = walletBalance.toLocaleString();
+  document.getElementById('walletLimitDisplay').textContent = dailyLimit.toLocaleString();
+
+  document.getElementById('topupGrid').innerHTML = TOPUPS.map(t => `
+    <div class="topup-tile">
+      <div class="topup-coins">${t.coins.toLocaleString()}<small>WISHCOINS</small></div>
+      <div class="topup-real">${t.real} real charge</div>
+      <button class="topup-btn" onclick="buyTopup(${t.coins}, '${t.real}')">Buy</button>
+    </div>`).join('');
+
+  document.getElementById('txList').innerHTML = transactions.map(t => `
+    <div class="tx-row">
+      <div><div class="tx-desc">${t.desc}</div><div class="tx-meta">${t.meta}</div></div>
+      <div class="tx-amt ${t.cls}">${t.amt}</div>
+    </div>`).join('');
+}
+function buyTopup(coins, real){
+  walletBalance += coins;
+  transactions.unshift({desc:'WishCoins purchased', meta:`${real} charged to card on file`, amt:`+${coins.toLocaleString()} WC`, cls:'real'});
+  renderWallet();
+}
+function saveLimit(){
+  dailyLimit = parseInt(document.getElementById('limitSlider').value);
+  renderWallet();
+  alert(`Daily spending limit set to ${dailyLimit.toLocaleString()} WishCoins.`);
+}
+
+/* ---------------- Demand Drops ---------------- */
+const DROPS = [
+  {id:1, name:'Ridgeline Trail Runners', creator:'Kip & Co', emoji:'👟', bg:'#FBE1E7', price:450, winners:5, entries:1240},
+  {id:2, name:'Featherlight Desk Lamp', creator:'Lumen Co', emoji:'💡', bg:'#DFF3E4', price:220, winners:10, entries:3860},
+  {id:3, name:'Orbit Wireless Ring Light', creator:'Lumen Co', emoji:'💍', bg:'#FBE1E7', price:300, winners:3, entries:960},
+  {id:4, name:'Driftwood Sunglasses', creator:'Kip & Co', emoji:'🕶️', bg:'#DFF3E4', price:180, winners:8, entries:2110},
+];
+let enteredDrops = new Set();
+function renderDrops(){
+  document.getElementById('dropsGrid').innerHTML = DROPS.map(d => {
+    const entered = enteredDrops.has(d.id);
+    const odds = ((d.winners / d.entries) * 100).toFixed(1);
+    return `
+    <div class="drop-card">
+      <div class="drop-img" style="background:${d.bg}">
+        <span class="drop-premium">PREMIUM</span>
+        <span class="drop-winners">${d.winners} WINNERS</span>
+        ${d.emoji}
+      </div>
+      <div class="drop-body">
+        <div class="drop-title">${d.name}</div>
+        <div class="drop-sub">by ${d.creator} · ✅ Real Product</div>
+        <div class="drop-price-row">
+          <div class="drop-price">${d.price} WC <small>PER ENTRY</small></div>
+          <div class="drop-entries">${d.entries.toLocaleString()} entered</div>
+        </div>
+        <div class="drop-odds">Odds of winning ≈ ${odds}% · winners announced when the window closes</div>
+        <button class="drop-enter ${entered?'entered':''}" onclick="enterDrop(${d.id})">${entered ? '✓ Entered — good luck' : 'Enter with WishCoins'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function enterDrop(id){
+  const d = DROPS.find(x=>x.id===id);
+  if(enteredDrops.has(id)) return;
+  if(walletBalance < d.price){ alert('Not enough WishCoins. Top up your WishCard in the Wallet tab.'); return; }
+  if(d.price > dailyLimit){ alert('This entry exceeds your daily spending limit. Raise it in the Wallet tab.'); return; }
+  walletBalance -= d.price;
+  d.entries += 1;
+  enteredDrops.add(id);
+  transactions.unshift({desc:`Entered "${d.name}" Drop`, meta:'Demand Drop entry', amt:`-${d.price} WC`, cls:'neg'});
+  renderWallet();
+  renderDrops();
+}
+
+/* ---------------- Dashboard mini-charts ---------------- */
+const WEEK = [{d:'Mon',v:40},{d:'Tue',v:55},{d:'Wed',v:48},{d:'Thu',v:70},{d:'Fri',v:64},{d:'Sat',v:88},{d:'Sun',v:82}];
+document.getElementById('dashBars').innerHTML = WEEK.map(w =>
+  `<div class="bar" style="height:${w.v}%;"><span>${w.d}</span></div>`
+).join('');
+const heat = document.getElementById('heatGrid');
+for(let i=0;i<40;i++){
+  const v = Math.random();
+  const c = v>0.75 ? 'var(--intent)' : v>0.5 ? '#8FCB9E' : v>0.25 ? 'var(--intent-tint)' : '#EDF1EC';
+  heat.innerHTML += `<div style="background:${c}"></div>`;
+}
+
+/* ---------------- Init ---------------- */
+renderCategories();
+renderGrids();
+renderWallet();
+renderDrops();
+</script>
+</body>
+</html>

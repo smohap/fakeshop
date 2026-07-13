@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/* ---------- Theme tokens (map to Tailwind utilities) ---------- */
+@theme inline {
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-intent: #2e9e4e;
+  --color-intent-dark: #217a3c;
+  --color-intent-tint: var(--intent-tint);
+
+  --color-tag-real: #2e9e4e;
+  --color-tag-prototype: #e0942b;
+  --color-tag-ai: #7c5ce0;
+  --color-tag-design: #2f7de0;
+  --color-tag-crowd: #e8486a;
+  --color-tag-community: #e0629a;
+}
+
+/* ---------- Light theme (default) ---------- */
+:root {
+  --paper: #eef1ec;
+  --ink: #14181a;
+  --ink-soft: #4b534e;
+  --ink-faint: #8a9089;
+  --line: rgba(20, 24, 26, 0.1);
+  --intent-tint: #e4f3e7;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px rgba(20, 24, 26, 0.1);
+
+  --mesh-1: rgba(46, 158, 78, 0.35);
+  --mesh-2: rgba(124, 92, 224, 0.28);
+  --mesh-3: rgba(232, 72, 106, 0.22);
+  --mesh-base: #eef1ec;
+  color-scheme: light;
+}
+
+/* ---------- Dark theme ---------- */
+:root[data-theme="dark"] {
+  --paper: #0e1412;
+  --ink: #eef2ee;
+  --ink-soft: #b3bdb5;
+  --ink-faint: #7c867e;
+  --line: rgba(255, 255, 255, 0.12);
+  --intent-tint: rgba(46, 158, 78, 0.18);
+
+  --glass-bg: rgba(28, 36, 33, 0.55);
+  --glass-bg-strong: rgba(28, 36, 33, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+  --mesh-1: rgba(46, 158, 78, 0.4);
+  --mesh-2: rgba(124, 92, 224, 0.32);
+  --mesh-3: rgba(232, 72, 106, 0.26);
+  --mesh-base: #0b100e;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1412;
+    --ink: #eef2ee;
+    --ink-soft: #b3bdb5;
+    --ink-faint: #7c867e;
+    --line: rgba(255, 255, 255, 0.12);
+    --intent-tint: rgba(46, 158, 78, 0.18);
+    --glass-bg: rgba(28, 36, 33, 0.55);
+    --glass-bg-strong: rgba(28, 36, 33, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    --mesh-1: rgba(46, 158, 78, 0.4);
+    --mesh-2: rgba(124, 92, 224, 0.32);
+    --mesh-3: rgba(232, 72, 106, 0.26);
+    --mesh-base: #0b100e;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mesh-base);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--intent-tint);
+}
+
+/* ---------- Glass utilities ---------- */
+@utility glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+@utility glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---------- Font helpers ---------- */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* ---------- Motion ---------- */
+@keyframes wm-fadeup {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fadeup {
+  animation: wm-fadeup 0.28s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 8px;
+}
