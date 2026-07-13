@@ -11,7 +11,7 @@ import { ThemeToggle } from './ThemeToggle'
 export function TopBar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { cart, wallet, openDrawer } = useAppStore()
+  const { cart, wishBalance, openDrawer } = useAppStore()
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 md:px-6">
@@ -59,9 +59,9 @@ export function TopBar() {
         <Link
           href="/wallet"
           className="glass hidden items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs font-bold sm:flex"
-          title="WishCard balance"
+          title="Wish credit balance"
         >
-          💳 {formatCoins(wallet.balance)} WC
+          💳 {formatCoins(wishBalance)} cr
         </Link>
 
         <button onClick={openDrawer} aria-label="Cart" className="glass relative flex h-9 w-9 items-center justify-center rounded-full">
