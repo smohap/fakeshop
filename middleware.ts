@@ -34,6 +34,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // Run on the Node.js runtime (Fluid Compute) rather than Edge — the Supabase
+  // SSR client pulls in modules the Edge runtime rejects.
+  runtime: 'nodejs',
   // Run on everything except static assets and image files.
   matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }
