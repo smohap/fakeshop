@@ -1,8 +1,10 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CATEGORIES, PRODUCTS, TAG_META } from '@/lib/data'
 import { priceToNumber } from '@/lib/format'
 import { ProductCard } from '@/components/product/ProductCard'
+import { CatalogCard } from '@/components/product/CatalogCard'
+import { fetchCommunityProducts, type CatalogProduct } from '@/lib/products'
 import type { Tag } from '@/lib/types'
 
 const TAG_KEYS = Object.keys(TAG_META) as Tag[]
@@ -13,6 +15,11 @@ export default function SearchPage() {
   const [cat, setCat] = useState('All')
   const [tag, setTag] = useState<Tag | 'All'>('All')
   const [maxPrice, setMaxPrice] = useState(MAX_PRICE)
+  const [community, setCommunity] = useState<CatalogProduct[]>([])
+
+  useEffect(() => {
+    fetchCommunityProducts().then(setCommunity)
+  }, [])
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -25,11 +32,24 @@ export default function SearchPage() {
     })
   }, [q, cat, tag, maxPrice])
 
+  const communityResults = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return community.filter((p) => {
+      if (needle && !`${p.name} ${p.creator} ${p.category}`.toLowerCase().includes(needle)) return false
+      if (cat !== 'All' && p.category !== cat) return false
+      if (tag !== 'All' && p.tag !== tag) return false
+      if (p.priceUsd > maxPrice) return false
+      return true
+    })
+  }, [community, q, cat, tag, maxPrice])
+
+  const total = results.length + communityResults.length
+
   return (
     <div className="animate-fadeup">
       <div className="mb-4 mt-1 flex items-baseline justify-between">
         <h2 className="font-display text-lg font-extrabold">🔍 Search</h2>
-        <span className="font-mono text-[11px] text-ink-faint">{results.length} RESULTS</span>
+        <span className="font-mono text-[11px] text-ink-faint">{total} RESULTS</span>
       </div>
 
       <input
@@ -78,7 +98,7 @@ export default function SearchPage() {
         <span className="min-w-[48px] text-right font-mono text-[13px] font-bold">${maxPrice}</span>
       </div>
 
-      {results.length === 0 ? (
+      {total === 0 ? (
         <div className="glass rounded-2xl px-4 py-16 text-center text-sm text-ink-faint">
           No matches. Try widening the price range or clearing a filter.
         </div>
@@ -86,6 +106,9 @@ export default function SearchPage() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {results.map((p) => (
             <ProductCard key={p.id} product={p} />
+          ))}
+          {communityResults.map((p) => (
+            <CatalogCard key={p.key} product={p} />
           ))}
         </div>
       )}

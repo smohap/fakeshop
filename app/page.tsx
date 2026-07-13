@@ -1,24 +1,35 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CATEGORIES, PRODUCTS } from '@/lib/data'
 import { ProductCard } from '@/components/product/ProductCard'
+import { CatalogCard } from '@/components/product/CatalogCard'
 import { useAppStore } from '@/context/AppStore'
+import { fetchCommunityProducts, type CatalogProduct } from '@/lib/products'
 import type { Product } from '@/lib/types'
 
 export default function HomePage() {
   const [activeCat, setActiveCat] = useState('All')
-  const { savedTotal } = useAppStore()
+  const { fakeSpendTotal } = useAppStore()
+  const [community, setCommunity] = useState<CatalogProduct[]>([])
+
+  useEffect(() => {
+    fetchCommunityProducts().then(setCommunity)
+  }, [])
 
   const filtered = activeCat === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === activeCat)
   const wanted = [...filtered].sort((a, b) => b.intent - a.intent).slice(0, 8)
   const fresh = filtered.filter((p) => p.stage === 'Sketch' || p.stage === 'Idea').slice(0, 8)
+  const communityShown =
+    activeCat === 'All' ? community : community.filter((p) => p.category === activeCat)
 
   return (
     <div className="animate-fadeup space-y-2">
       <p className="px-1 pt-2 font-mono text-[11px] text-ink-soft">
         You&apos;ve &quot;spent&quot;{' '}
-        <strong className="text-intent-dark">${savedTotal.toLocaleString('en-US')}</strong> and saved
-        every cent of it — 100% guilt-free.
+        <strong className="text-intent-dark">
+          ${Math.round(fakeSpendTotal).toLocaleString('en-US')}
+        </strong>{' '}
+        and saved every cent of it — 100% guilt-free.
       </p>
 
       <div className="flex gap-2 overflow-x-auto pb-2 pt-1">
@@ -47,6 +58,20 @@ export default function HomePage() {
         items={fresh}
         empty="No fresh concepts in this category right now."
       />
+
+      {communityShown.length > 0 && (
+        <section>
+          <div className="mb-3 mt-6 flex items-baseline justify-between">
+            <h2 className="font-display text-lg font-extrabold">🎨 From the Community</h2>
+            <span className="font-mono text-[11px] text-ink-faint">LISTED BY SHOPPERS</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {communityShown.map((p) => (
+              <CatalogCard key={p.key} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

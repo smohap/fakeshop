@@ -1,12 +1,13 @@
 'use client'
-import { use } from 'react'
+import { use, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { PRODUCTS, TAG_META } from '@/lib/data'
 import { useAppStore } from '@/context/AppStore'
 import { classifySeedKind, creditsToSpend } from '@/lib/credits'
 import { priceToNumber } from '@/lib/format'
+import { fetchCommunityProduct, type CatalogProduct } from '@/lib/products'
 import { Glass } from '@/components/ui/Glass'
+import { Tag as TagPill } from '@/components/ui/Tag'
 import { VoteRow } from '@/components/product/VoteRow'
 
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +15,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const product = PRODUCTS.find((p) => p.id === Number(id))
   const { addToCart, openDrawer, toggleWishlist, isWished } = useAppStore()
 
-  if (!product) notFound()
+  // Non-seed ids resolve to a community (DB) product.
+  if (!product) return <CommunityDetail id={id} />
   const p = product
   const meta = TAG_META[p.tag]
   const wished = isWished(p.id)
@@ -119,6 +121,86 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CommunityDetail({ id }: { id: string }) {
+  const { addToCart, openDrawer } = useAppStore()
+  const [product, setProduct] = useState<CatalogProduct | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    fetchCommunityProduct(id).then((p) => {
+      if (!active) return
+      setProduct(p)
+      setLoading(false)
+    })
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (loading) {
+    return <div className="animate-fadeup py-20 text-center text-sm text-ink-faint">Loading…</div>
+  }
+  if (!product) {
+    return (
+      <div className="animate-fadeup mx-auto max-w-md py-20 text-center">
+        <div className="mb-2 text-4xl">🕳️</div>
+        <h2 className="font-display text-xl font-extrabold">Product not found</h2>
+        <p className="mt-2 text-[13.5px] text-ink-soft">This listing may have been removed.</p>
+        <Link href="/" className="mt-4 inline-block text-[13px] font-semibold text-intent-dark underline">
+          Back to marketplace
+        </Link>
+      </div>
+    )
+  }
+
+  const cta =
+    product.kind === 'real' ? `Fake-buy · ${creditsToSpend(product.priceUsd)} credits` : 'Fake-buy · free'
+
+  return (
+    <div className="animate-fadeup">
+      <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft hover:text-ink">
+        ← Back to marketplace
+      </Link>
+      <div className="grid gap-8 md:grid-cols-2">
+        <Glass className="flex h-72 items-center justify-center text-8xl" style={{ background: product.bg }}>
+          {product.emoji}
+        </Glass>
+        <div>
+          <TagPill tag={product.tag} className="mb-3" />
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">{product.name}</h1>
+          <div className="mb-4 mt-1 text-[13px] text-ink-soft">
+            By <strong className="text-ink">{product.creator}</strong> · Community listing
+          </div>
+          <div className="mb-4 flex items-baseline gap-2.5">
+            <div className="font-mono text-2xl font-bold">{product.price}</div>
+            <div className="font-mono text-[11px] text-ink-faint">
+              {product.kind === 'real' ? 'SPENDS CREDITS · NOT CHARGED' : 'EXPECTED PRICE · NOT CHARGED'}
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              addToCart({
+                name: product.name,
+                emoji: product.emoji,
+                price: product.price,
+                tag: product.tag,
+                kind: product.kind,
+                priceUsd: product.priceUsd,
+                productId: product.productId,
+              })
+              openDrawer()
+            }}
+            className="w-full rounded-xl bg-ink px-4 py-3 text-sm font-bold text-paper transition hover:bg-intent-dark"
+          >
+            {cta}
+          </button>
         </div>
       </div>
     </div>
