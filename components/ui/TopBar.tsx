@@ -142,6 +142,7 @@ function AuthControl() {
             { href: '/wallet', label: '💰 Wallet & credits' },
             { href: '/premium', label: '⭐ Premium' },
             { href: '/sell', label: '🏷️ Sell' },
+            ...(profile?.is_admin ? [{ href: '/admin', label: '🛠️ Admin' }] : []),
           ].map((m) => (
             <Link
               key={m.href}

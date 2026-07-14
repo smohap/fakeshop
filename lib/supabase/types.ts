@@ -20,6 +20,30 @@ export interface Profile {
   is_premium: boolean
   premium_plan: PremiumPlan | null
   premium_until: string | null
+  is_admin: boolean
+  created_at: string
+}
+
+/** Singleton economy config (app_config), editable by admins. */
+export interface AppConfig {
+  id: number
+  default_wc: number
+  credits_per_usd: number
+  premium_monthly_usd: number
+  premium_yearly_usd: number
+  updated_at: string
+}
+
+/** Row returned by the admin_list_users RPC (a subset of Profile). */
+export interface AdminUserRow {
+  id: string
+  email: string | null
+  display_name: string | null
+  wish_balance: number
+  is_premium: boolean
+  premium_plan: PremiumPlan | null
+  premium_until: string | null
+  is_admin: boolean
   created_at: string
 }
 
