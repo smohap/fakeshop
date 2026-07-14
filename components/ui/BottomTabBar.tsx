@@ -1,14 +1,17 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { NAV_ITEMS, isActivePath } from './nav-items'
+import { useAuth } from '@/context/AuthProvider'
+import { visibleNavItems, isActivePath } from './nav-items'
 
 export function BottomTabBar() {
   const pathname = usePathname()
+  const { user, authDisabled } = useAuth()
+  const items = visibleNavItems(!!user, authDisabled)
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 md:hidden">
       <div className="glass-strong mx-auto flex max-w-md items-center justify-around rounded-2xl px-1 py-1.5">
-        {NAV_ITEMS.map((n) => {
+        {items.map((n) => {
           const active = isActivePath(pathname, n.href)
           return (
             <Link

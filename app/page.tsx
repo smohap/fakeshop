@@ -4,12 +4,14 @@ import { CATEGORIES, PRODUCTS } from '@/lib/data'
 import { ProductCard } from '@/components/product/ProductCard'
 import { CatalogCard } from '@/components/product/CatalogCard'
 import { useAppStore } from '@/context/AppStore'
+import { useAuth } from '@/context/AuthProvider'
 import { fetchCommunityProducts, type CatalogProduct } from '@/lib/products'
 import type { Product } from '@/lib/types'
 
 export default function HomePage() {
   const [activeCat, setActiveCat] = useState('All')
   const { fakeSpendTotal } = useAppStore()
+  const { user, authDisabled, signInWithGoogle, openAuth } = useAuth()
   const [community, setCommunity] = useState<CatalogProduct[]>([])
 
   useEffect(() => {
@@ -22,8 +24,36 @@ export default function HomePage() {
   const communityShown =
     activeCat === 'All' ? community : community.filter((p) => p.category === activeCat)
 
+  const showSignInHero = !authDisabled && !user
+
   return (
     <div className="animate-fadeup space-y-2">
+      {showSignInHero && (
+        <section className="glass-strong mt-2 flex flex-col gap-3 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-extrabold">Join WishMart free</h2>
+            <p className="mt-1 max-w-md text-[13px] text-ink-soft">
+              Sign in to get <strong className="text-intent-dark">5,000 Wish credits</strong>, save
+              wishlists, checkout, go premium, and sell your own concepts.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              onClick={signInWithGoogle}
+              className="flex items-center gap-2 rounded-xl border border-line bg-paper px-4 py-2.5 text-sm font-bold transition hover:brightness-95"
+            >
+              <span aria-hidden className="font-display font-black">G</span> Continue with Google
+            </button>
+            <button
+              onClick={() => openAuth()}
+              className="rounded-xl bg-ink px-4 py-2.5 text-sm font-bold text-paper transition hover:bg-intent-dark"
+            >
+              Sign in / Sign up
+            </button>
+          </div>
+        </section>
+      )}
+
       <p className="px-1 pt-2 font-mono text-[11px] text-ink-soft">
         You&apos;ve &quot;spent&quot;{' '}
         <strong className="text-intent-dark">

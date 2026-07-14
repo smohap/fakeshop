@@ -5,13 +5,16 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useAppStore } from '@/context/AppStore'
 import { useAuth } from '@/context/AuthProvider'
 import { formatCoins } from '@/lib/format'
-import { NAV_ITEMS, isActivePath } from './nav-items'
+import { visibleNavItems, isActivePath } from './nav-items'
 import { ThemeToggle } from './ThemeToggle'
 
 export function TopBar() {
   const pathname = usePathname()
   const router = useRouter()
   const { cart, wishBalance, openDrawer } = useAppStore()
+  const { user, authDisabled } = useAuth()
+  const navItems = visibleNavItems(!!user, authDisabled)
+  const showWalletPill = authDisabled || !!user
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 md:px-6">
@@ -35,7 +38,7 @@ export function TopBar() {
 
         {/* desktop primary nav */}
         <nav className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((n) => (
+          {navItems.map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -56,13 +59,15 @@ export function TopBar() {
           </Link>
         </nav>
 
-        <Link
-          href="/wallet"
-          className="glass hidden items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs font-bold sm:flex"
-          title="Wish credit balance"
-        >
-          💳 {formatCoins(wishBalance)} cr
-        </Link>
+        {showWalletPill && (
+          <Link
+            href="/wallet"
+            className="glass hidden items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs font-bold sm:flex"
+            title="Wish credit balance"
+          >
+            💳 {formatCoins(wishBalance)} cr
+          </Link>
+        )}
 
         <button onClick={openDrawer} aria-label="Cart" className="glass relative flex h-9 w-9 items-center justify-center rounded-full">
           🛍

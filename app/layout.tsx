@@ -5,6 +5,7 @@ import { AppStore } from '@/context/AppStore'
 import { AuthProvider } from '@/context/AuthProvider'
 import { AuthModal } from '@/components/auth/AuthModal'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
+import { Footer } from '@/components/ui/Footer'
 import { TopBar } from '@/components/ui/TopBar'
 import { BottomTabBar } from '@/components/ui/BottomTabBar'
 import { CartDrawer } from '@/components/checkout/CartDrawer'
@@ -38,9 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AppStore>
             <AmbientBackground />
             <TopBar />
-            <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-6 md:pb-10">
+            <main className="mx-auto w-full max-w-6xl px-4 pt-4 md:px-6">
               {children}
             </main>
+            <Footer />
             <BottomTabBar />
             <AssistantButton />
             <AssistantPanel />
