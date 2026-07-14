@@ -142,6 +142,30 @@ body {
   animation: wm-fadeup 0.28s ease both;
 }
 
+/* Cart icon "drives" quickly while its button is hovered/focused. */
+@keyframes wm-cart-drive {
+  0% { transform: translateX(-1.5px) rotate(-5deg); }
+  25% { transform: translateX(1.5px) rotate(4deg); }
+  50% { transform: translateX(-1px) rotate(-3deg); }
+  75% { transform: translateX(1px) rotate(2deg); }
+  100% { transform: translateX(-1.5px) rotate(-5deg); }
+}
+.cart-btn:hover .cart-icon,
+.cart-btn:focus-visible .cart-icon {
+  animation: wm-cart-drive 0.32s linear infinite;
+}
+/* tiny motion lines that appear behind the moving cart */
+.cart-btn .cart-trail {
+  opacity: 0;
+  transform: translateX(3px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cart-btn:hover .cart-trail,
+.cart-btn:focus-visible .cart-trail {
+  opacity: 1;
+  transform: translateX(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

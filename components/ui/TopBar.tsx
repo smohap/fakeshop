@@ -14,7 +14,9 @@ export function TopBar() {
   const { cart, wishBalance, openDrawer } = useAppStore()
   const { user, authDisabled } = useAuth()
   const navItems = visibleNavItems(!!user, authDisabled)
-  const showWalletPill = authDisabled || !!user
+  // User-specific surfaces (wallet balance, Creator dashboard) follow the same
+  // gate as authOnly nav items: shown when signed in, or in demo mode.
+  const showAuthedNav = authDisabled || !!user
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 md:px-6">
@@ -49,28 +51,78 @@ export function TopBar() {
               {n.label}
             </Link>
           ))}
-          <Link
-            href="/dashboard"
-            className={`rounded-full px-3 py-2 text-[13px] font-semibold transition ${
-              isActivePath(pathname, '/dashboard') ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            Creator
-          </Link>
+          {showAuthedNav && (
+            <Link
+              href="/dashboard"
+              className={`rounded-full px-3 py-2 text-[13px] font-semibold transition ${
+                isActivePath(pathname, '/dashboard') ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              Creator
+            </Link>
+          )}
         </nav>
 
-        {showWalletPill && (
-          <Link
-            href="/wallet"
-            className="glass hidden items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs font-bold sm:flex"
-            title="Wish credit balance"
-          >
-            💳 {formatCoins(wishBalance)} cr
-          </Link>
+        {showAuthedNav && (
+          <div className="group relative hidden sm:block">
+            <Link
+              href="/wallet"
+              aria-label={`Wallet — ${formatCoins(wishBalance)} credits`}
+              title="Wish credit balance"
+              className="glass flex h-9 w-9 items-center justify-center rounded-full text-intent-dark"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                <path d="M2 10h20" />
+              </svg>
+            </Link>
+            {/* Balance reveal — absolutely positioned so the button never resizes. */}
+            <span
+              className="glass-strong pointer-events-none absolute right-0 top-11 z-50 -translate-y-1 scale-95 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-intent-dark opacity-0 shadow-sm transition duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100"
+              role="status"
+            >
+              💳 {formatCoins(wishBalance)} cr
+            </span>
+          </div>
         )}
 
-        <button onClick={openDrawer} aria-label="Cart" className="glass relative flex h-9 w-9 items-center justify-center rounded-full">
-          🛍
+        <button
+          onClick={openDrawer}
+          aria-label="Open cart"
+          className="cart-btn glass relative flex h-9 w-9 items-center justify-center rounded-full text-ink"
+        >
+          {/* motion trail lines that fade in as the cart "drives" */}
+          <span className="cart-trail absolute left-1 top-1/2 flex -translate-y-1/2 flex-col gap-[3px]" aria-hidden>
+            <span className="block h-[1.5px] w-1.5 rounded bg-ink-faint" />
+            <span className="block h-[1.5px] w-2.5 rounded bg-ink-faint" />
+            <span className="block h-[1.5px] w-1 rounded bg-ink-faint" />
+          </span>
+          <svg
+            className="cart-icon"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <circle cx="9" cy="20" r="1.5" />
+            <circle cx="18" cy="20" r="1.5" />
+            <path d="M2.5 3.5h2l2.1 11.4a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 7.5H6" />
+          </svg>
           {cart.length > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-intent px-1 font-mono text-[10px] font-bold text-white">
               {cart.length}
