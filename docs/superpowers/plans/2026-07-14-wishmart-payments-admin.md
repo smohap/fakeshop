@@ -37,25 +37,26 @@ never convert back to cash. App still boots with no Supabase/Stripe env (demo fa
 ## PHASE B — Config-driven economy + admin (`migration 0002`)
 
 ### Task B1: Migration 0002 — app_config + is_admin + admin RPCs
-- [ ] `supabase/migrations/0002_admin_config.sql`:
+- [x] `supabase/migrations/0002_admin_config.sql`:
   - `app_config` singleton table: `id int pk default 1 check(id=1)`, `default_wc int`,
     `credits_per_usd int`, `premium_monthly_usd numeric`, `premium_yearly_usd numeric`; seed row
     (5000, 2000, 10, 100). Public read; writes only via admin RPC.
-  - `profiles.is_admin boolean not null default false`; seed admin by email.
+  - `profiles.is_admin boolean not null default false`; seed admin by email (also auto-granted in
+    `handle_new_user` so it applies even if the admin signs up after the migration).
   - Rewrite `handle_new_user()` to read `default_wc`; `buy_credits()` to read `credits_per_usd`;
     `subscribe()` to read premium prices from `app_config`.
   - Helper `is_admin()` (reads caller's profile). Admin RPCs (SECURITY DEFINER, require admin):
-    `admin_update_config(...)`, `admin_set_premium(uid, bool, plan)`, `admin_delete_product(pid)`,
-    `admin_set_admin(uid, bool)`.
-  - Commit `feat: admin config table, is_admin, and admin RPCs`.
+    `admin_update_config(...)`, `admin_list_users()` (added — RLS scopes profiles to self),
+    `admin_set_premium(uid, bool, plan)`, `admin_delete_product(pid)`, `admin_set_admin(uid, bool)`.
+  - [x] Commit `feat: admin config table, is_admin, and admin RPCs`.
 
 ### Task B2: Admin page
-- [ ] `lib/supabase/types.ts` — `AppConfig`, extend `Profile` with `is_admin`.
-- [ ] `context/AuthProvider` already loads full profile → exposes `profile.is_admin`.
-- [ ] `app/admin/page.tsx` — admin-only (else "not authorized"): edit config form; user table
+- [x] `lib/supabase/types.ts` — `AppConfig`, `AdminUserRow`, extend `Profile` with `is_admin`.
+- [x] `context/AuthProvider` already loads full profile → exposes `profile.is_admin`.
+- [x] `app/admin/page.tsx` — admin-only (else "not authorized"): edit config form; user table
   (grant/revoke premium, toggle admin); listings table (delete). Uses admin RPCs.
-- [ ] Add Admin link to avatar menu when `is_admin`.
-- [ ] Verify build; commit `feat: super-admin dashboard`.
+- [x] Add Admin link to avatar menu when `is_admin`.
+- [x] Verify build (green), lint, tests; commit `feat: super-admin dashboard`.
 
 ---
 
